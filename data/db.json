@@ -1,0 +1,45 @@
+{
+ "users": [
+  {
+   "username": "admin",
+   "password": "1234",
+   "role": "admin",
+   "recovery": "shakthi"
+  },
+  {
+   "username": "student1",
+   "password": "Stu@123",
+   "role": "student",
+   "recovery": "mango"
+  },
+  {
+   "username": "teacher1",
+   "password": "Teach@123",
+   "role": "teacher",
+   "recovery": "lotus"
+  },
+  {
+   "username": "principal1",
+   "password": "Head@123",
+   "role": "principal",
+   "recovery": "banyan"
+  },
+  {
+   "username": "officer1",
+   "password": "Beo@123",
+   "role": "officer",
+   "recovery": "river"
+  }
+ ],
+ "ifa": [],
+ "symptoms": [
+  {
+   "by": "student1",
+   "at": "14-12-2026 17:58",
+   "text": "Tired"
+  }
+ ],
+ "alerts": [],
+ "dist": [],
+ "hb": []
+}

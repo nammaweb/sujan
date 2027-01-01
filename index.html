@@ -1,0 +1,41 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SHAKTHI AI</title>
+<style>
+body{margin:0;font:16px/1.5 "Segoe UI",Nirmala UI,sans-serif;background:#eef5f4;color:#12302f}
+header{display:flex;gap:12px;align-items:center;background:#fff;border-bottom:6px solid #00626a;padding:8px 20px}
+header img{height:56px}h1{margin:0;color:#00626a;flex:1}
+main{max-width:820px;margin:24px auto;padding:0 16px}section{background:#fff;padding:16px;margin-bottom:16px;border-radius:8px}
+input,select,button,textarea{font:inherit;padding:8px;margin:4px;border:1px solid #9bb;border-radius:4px}
+button{background:#00626a;color:#fff;cursor:pointer}.red{background:#b3263e}pre{white-space:pre-wrap}footer{text-align:center;padding:20px}
+</style>
+<header><img src="assets/nammaweb_logo.png" alt="Nammaweb"><h1>SHAKTHI AI</h1><img src="assets/anemia.svg" alt="Anemia awareness"><img src="assets/karnataka_govt_logo.png" alt="" onerror="this.remove()"><button id="lang">ಕನ್ನಡ</button></header>
+<main id="m"></main><footer>Engineered by NAMMAWEB LLP. Health information is not a diagnosis.</footer>
+<script src="student.js"></script>
+<script>
+let T=null,kn=false,me;const L=(e,k)=>kn?k:e,$=i=>document.getElementById(i),
+esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),
+api=async(p,d={})=>(await fetch('/'+p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:T,...d})})).json(),
+inp=(i,ph,t='text')=>`<input id="${i}" type="${t}" placeholder="${ph}">`,
+box=(h,b)=>`<section><h2>${h}</h2>${b}</section>`,
+roles=['student','teacher','principal','officer','admin'],
+opts=s=>roles.map(r=>`<option ${r==s?'selected':''}>${r}</option>`).join(''),
+rows=a=>a.map(x=>`<p>${esc(x.at)} ${esc(x.by||'')}: ${esc(x.text)}</p>`).join('')||'<p>No entries yet.</p>';
+const say=r=>alert(r.error||r.ok);
+function login(){$('m').innerHTML=box(L('Log in','ಲಾಗಿನ್'),`<select id="r">${opts()}</select>${inp('u',L('Username','ಬಳಕೆದಾರ ಹೆಸರು'))}${inp('p',L('Password','ಪಾಸ್‌ವರ್ಡ್'),'password')}<button onclick="go()">${L('Log in','ಲಾಗಿನ್')}</button>`)+box(L('Forgot password','ಪಾಸ್‌ವರ್ಡ್ ಮರೆತಿರಾ'),`${inp('fu',L('Username','ಬಳಕೆದಾರ ಹೆಸರು'))}${inp('fw',L('Recovery word','ಮರುಪಡೆಯುವ ಪದ'))}${inp('fp',L('New password','ಹೊಸ ಪಾಸ್‌ವರ್ಡ್'),'password')}<button onclick="forgot()">${L('Reset password','ಮರುಹೊಂದಿಸಿ')}</button>`)}
+async function go(){const r=await api('login',{role:$('r').value,username:$('u').value,password:$('p').value});if(r.error)return say(r);T=r.token;me=r;home()}
+async function forgot(){say(await api('forgot',{username:$('fu').value,recovery:$('fw').value,password:$('fp').value}))}
+async function send(p,text){const r=await api(p,{text});say(r);home()}
+async function home(){const d=await api('data');if(d.error){T=null;return login()}
+let h=`<p>${esc(me.name)} (${me.role}) <button onclick="stop();hist=[];tab='talk';T=null;login()">${L('Log out','ಲಾಗ್ ಔಟ್')}</button></p>`;
+if(me.role=='student')return studentHome(d,h);
+if(false)h+=box(L('Anemia care','ರಕ್ತಹೀನತೆ ಆರೈಕೆ'),`<button onclick="send('ifa','IFA taken')">${L('I took my IFA tablet','IFA ಮಾತ್ರೆ ತೆಗೆದುಕೊಂಡೆ')}</button><br>${inp('s',L('Tired? Dizzy? Write here','ಸುಸ್ತು? ತಲೆಸುತ್ತು?'))}<button onclick="send('symptoms',$('s').value)">${L('Save symptom','ಉಳಿಸಿ')}</button>${rows([...d.ifa,...d.symptoms])}<p>${L('If you feel unwell, see the school ANM or PHC doctor.','ಆರೋಗ್ಯ ಸರಿಯಿಲ್ಲದಿದ್ದರೆ ANM ಅಥವಾ PHC ವೈದ್ಯರನ್ನು ಭೇಟಿ ಮಾಡಿ.')}</p>`)
++box(L('Safety','ಸುರಕ್ಷತೆ'),`<p><b>112 · 181 · 1098</b></p>${inp('a',L('Private message to principal','ಮುಖ್ಯೋಪಾಧ್ಯಾಯರಿಗೆ ಖಾಸಗಿ ಸಂದೇಶ'))}<button class="red" onclick="send('alerts',$('a').value)">${L('Send alert','ಕಳುಹಿಸಿ')}</button><p>${L('Urgent danger? Call 112 now.','ತುರ್ತು ಅಪಾಯವೇ? ಈಗಲೇ 112 ಗೆ ಕರೆ ಮಾಡಿ.')}</p>`);
+if(me.role=='teacher')h+=box('IFA distribution register',`${inp('d','Class, tablets given')}<button onclick="send('dist',$('d').value)">Save entry</button>${rows(d.dist)}`);
+if(d.summary)h+=box('School summary',Object.entries(d.summary).map(([k,v])=>`<p>${k}: <b>${v}</b></p>`).join(''));
+if(d.alerts)h+=box('Student alerts',rows(d.alerts));
+if(d.users)h+=box('Admin panel: users and passwords',[...d.users,{username:'',password:'',recovery:'',role:'student'}].map((u,i)=>`<p data-old="${esc(u.username)}"><select>${opts(u.role)}</select>${['username','password','recovery'].map(k=>`<input placeholder="${k}" value="${esc(u[k])}">`).join('')}<button onclick="edit(this)">${u.username?'Save':'Add user'}</button></p>`).join(''));
+else h+=box(L('Ask the tutor','ಶಿಕ್ಷಕರನ್ನು ಕೇಳಿ'),`${inp('q',L('Type a question','ಪ್ರಶ್ನೆ ಬರೆಯಿರಿ'))}<button onclick="ask()">${L('Ask','ಕೇಳಿ')}</button><pre id="ans"></pre>`);
+$('m').innerHTML=h}
+async function edit(b){const p=b.parentNode,[u,w,x]=[...p.querySelectorAll('input')].map(i=>i.value);say(await api('user',{old:p.dataset.old,role:p.querySelector('select').value,username:u,password:w,recovery:x}));home()}
+async function ask(){$('ans').textContent='...';const r=await api('ask',{q:$('q').value});$('ans').textContent=r.answer||r.error;if(r.answer&&window.speechSynthesis){const s=new SpeechSynthesisUtterance(r.answer);s.lang=kn?'kn-IN':'en-IN';speechSynthesis.speak(s)}}
+$('lang').onclick=()=>{stop();kn=!kn;$('lang').textContent=kn?'English':'ಕನ್ನಡ';T?home():login()};login()
+</script></html>
